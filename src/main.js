@@ -35,3 +35,20 @@ f.addEventListener('submit',async e=>{e.preventDefault();
  send.disabled=false;send.textContent='चौकशी पाठवा';
 });
 })();
+(()=>{
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const bar=document.createElement('div');bar.className='progress';bar.setAttribute('aria-hidden','true');document.body.append(bar);
+const prog=()=>{const m=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${m>0?scrollY/m:0})`};
+addEventListener('scroll',prog,{passive:true});prog();
+if(calm)return;
+/* आकडे मोजत वर जाणे */
+document.querySelectorAll('[data-count]').forEach(el=>{const end=+el.dataset.count,dec=el.dataset.count.includes('.')?1:0;let t0;
+ const step=t=>{t0??=t;const k=Math.min((t-t0)/1400,1);el.textContent=(end*(1-(1-k)**3)).toFixed(dec);if(k<1)requestAnimationFrame(step)};
+ new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();requestAnimationFrame(step)}}).observe(el)});
+/* रिव्ह्यू आपोआप सरकणे; स्पर्श केल्यावर थांबते */
+document.querySelectorAll('.slider').forEach(s=>{let stop=false,seen=false;['pointerdown','focusin','wheel','mouseenter'].forEach(e=>s.addEventListener(e,()=>stop=true,{passive:true}));
+ new IntersectionObserver(es=>seen=es[0].isIntersecting).observe(s);
+ setInterval(()=>{if(stop||!seen||!s.firstElementChild)return;const w=s.firstElementChild.offsetWidth+16,end=s.scrollLeft+s.clientWidth>=s.scrollWidth-5;s.scrollTo({left:end?0:s.scrollLeft+w,behavior:'smooth'})},3500)});
+/* माऊसने कार्ड 3D झुकणे */
+if(matchMedia('(hover:hover)').matches)document.querySelectorAll('.card').forEach(c=>{c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(700px) rotateX(${-((e.clientY-r.top)/r.height-.5)*7}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*7}deg) translateY(-4px)`});c.addEventListener('pointerleave',()=>c.style.transform='')});
+})();
